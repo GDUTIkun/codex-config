@@ -1,0 +1,12 @@
+@{
+    "deepseek-current" = @{
+        BaseUrl   = "https://api.deepseek.com/anthropic"
+        AuthToken = "sk-REPLACE_ME"
+
+        Models = @{
+            "flash-high" = "deepseek-v4-flash"
+            "flash-max"  = "deepseek-v4-flash"
+            "pro-max"    = "deepseek-v4-pro"
+        }
+    }
+}

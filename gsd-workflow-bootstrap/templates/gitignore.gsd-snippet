@@ -1,0 +1,9 @@
+# GSD runtime and local Cross-AI configuration
+.planning/runtime/
+.planning/cc-provider.local
+.planning/cc-tier.local
+.planning/cc-providers.psd1
+
+# Local codebase-memory index; rebuild on each system
+.codebase-memory/
+
