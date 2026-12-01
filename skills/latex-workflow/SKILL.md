@@ -44,13 +44,25 @@ rg "\\documentclass|\\begin\\{document\\}|\\bibliography|\\addbibresource|\\incl
 - Prefer `latexmk`; do not switch compilers only for convenience.
 - Clean auxiliary files only when stale intermediates are likely causing the failure.
 
-Typical commands:
+## Build with VS Code LaTeX Workshop
+
+Use LaTeX Workshop to build when working in VS Code. Preserve the project's configured compiler and recipe. If the project has no output-directory convention, put the PDF, SyncTeX data, and auxiliary files in `out/` next to the root `.tex` file. Merge this setting into the project's `.vscode/settings.json`:
+
+```json
+{
+  "latex-workshop.latex.outDir": "%DIR%/out"
+}
+```
+
+Open the root `.tex` file and run **LaTeX Workshop: Build with recipe** from the Command Palette. Select the project's recipe or the built-in `latexmk (xelatex)` for an unconfigured Chinese document. The built-in `latexmk` recipes pass `-outdir=%OUTDIR%` and use the output directory for auxiliary files by default. For a custom `latexmk` recipe, check that its output argument and any auxiliary-directory override match the intended layout. Verify the PDF in `out/` or the project's configured output directory.
+
+For terminal builds, run the matching command from the root `.tex` file's directory. Adjust `out` to match an existing project convention.
 
 ```powershell
-latexmk -xelatex -interaction=nonstopmode -file-line-error main.tex
-latexmk -lualatex -interaction=nonstopmode -file-line-error main.tex
-latexmk -pdf -interaction=nonstopmode -file-line-error main.tex
-latexmk -C main.tex
+latexmk -xelatex -synctex=1 -interaction=nonstopmode -file-line-error -outdir=out main.tex
+latexmk -lualatex -synctex=1 -interaction=nonstopmode -file-line-error -outdir=out main.tex
+latexmk -pdf -synctex=1 -interaction=nonstopmode -file-line-error -outdir=out main.tex
+latexmk -c -outdir=out main.tex
 ```
 
 For bibliography-heavy documents, run `latexmk` rather than manually sequencing LaTeX/Biber unless debugging a specific backend error.
@@ -71,17 +83,17 @@ Use `kpsewhich <package>.sty` to confirm package availability before assuming a 
 
 Compilation success does not prove the layout is good. Render representative pages and inspect images when formatting matters.
 
-Use `pdfinfo` to check page count:
+Use `pdfinfo` to check page count. Use the actual PDF path if the project uses a different output directory.
 
 ```powershell
-pdfinfo main.pdf
+pdfinfo out/main.pdf
 ```
 
 Render selected pages with the available TeX Live tools:
 
 ```powershell
-pdftoppm -png -r 150 -f 1 -l 1 main.pdf preview-page
-pdftocairo -png -r 150 -f 3 -l 3 main.pdf preview-page
+pdftoppm -png -r 150 -f 1 -l 1 out/main.pdf out/preview-page
+pdftocairo -png -r 150 -f 3 -l 3 out/main.pdf out/preview-page
 ```
 
 Then inspect the generated PNGs with the available image viewing tool. Check title pages, first normal content page, pages with headers/footers, large figures, multiple floats, wide tables, long equations, section transitions, and the final page.
